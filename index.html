@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teen Protected Mode — Clickable Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --navy:#1D3557; --navy-dark:#13233B; --sage:#7FA98C; --sage-light:#E7F0EB;
+    --amber:#E9A23B; --terracotta:#D9694F; --text-body:#44546A; --text-muted:#8B98A8; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 20% 20%, #24406b 0%, #13233B 55%, #0d1a2c 100%);
+    font-family:'Inter',sans-serif; padding:36px 12px;
+  }
+  .stage{display:flex; flex-direction:column; align-items:center; gap:14px;}
+  .stage-label{color:#9fb2c9; font-size:12px; letter-spacing:2px; font-weight:600; text-transform:uppercase;}
+  .phone{
+    width:380px; height:780px; background:var(--white); border-radius:44px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.45), 0 0 0 10px #0b1626, 0 0 0 12px #223349;
+    overflow:hidden; position:relative; display:flex; flex-direction:column;
+  }
+  .notch{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:120px; height:22px; background:#0b1626; border-radius:14px; z-index:50;}
+  .statusbar{height:48px; flex:none; display:flex; align-items:flex-end; justify-content:space-between; padding:0 26px 6px; font-size:13px; font-weight:700; color:var(--navy);}
+  .screens{flex:1; position:relative; overflow:hidden;}
+  .screen{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    animation:slideIn .32s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes slideIn{from{opacity:0; transform:translateX(18px);} to{opacity:1; transform:translateX(0);}}
+  .content{flex:1; overflow-y:auto; padding:22px 24px 18px;}
+  .content::-webkit-scrollbar{display:none;}
+
+  .progress{display:flex; gap:5px; padding:0 24px; margin-bottom:6px;}
+  .progress div{flex:1; height:4px; border-radius:3px; background:#E4E9EF;}
+  .progress div.done{background:var(--sage);}
+
+  h1{font-family:'Nunito',sans-serif; font-weight:800; color:var(--navy); font-size:22px; margin:6px 0 8px;}
+  h2{font-family:'Nunito',sans-serif; font-weight:700; color:var(--navy); font-size:16px; margin:0 0 6px;}
+  p{color:var(--text-body); font-size:13.5px; line-height:1.55; margin:0 0 10px;}
+  .muted{color:var(--text-muted); font-size:12px;}
+
+  .btn{
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:15px; letter-spacing:.3px;
+    border:none; border-radius:16px; padding:15px; width:100%; cursor:pointer;
+    background:var(--sage); color:var(--white); box-shadow:0 4px 0 #5f8a71; transition:transform .05s;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 #5f8a71;}
+  .btn.amber{background:var(--amber); box-shadow:0 4px 0 #b9791f;}
+  .btn.amber:active{box-shadow:0 1px 0 #b9791f;}
+  .btn.ghost{background:transparent; color:var(--navy); box-shadow:none; border:2px solid #E4E9EF; padding:13px;}
+  .btn.small{padding:11px; font-size:13px;}
+  .footer{padding:14px 24px 26px; flex:none; background:var(--white);}
+  .link{color:var(--navy); font-weight:700; font-size:13px; text-align:center; display:block; margin-top:12px; cursor:pointer; text-decoration:underline;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; padding:13px 14px; border-radius:12px; border:2px solid #E4E9EF; font-size:14.5px;
+    font-family:'Inter',sans-serif; color:var(--navy); background:#FAFBFC;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--sage);}
+  .badge{display:inline-flex; align-items:center; gap:6px; background:var(--sage-light); color:#3f6b4f; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:20px;}
+  .badge.amber{background:#FBEFDA; color:#9c6a1e;}
+
+  .icon-circle{width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; color:#fff; margin-bottom:16px;}
+  .center{align-items:center; text-align:center;}
+
+  .app-logo{width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,var(--sage),#5f8a71); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Nunito'; font-weight:800; font-size:22px;}
+
+  .toggle-row{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid #EEF1F4;}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-text h3{font-size:13.5px; margin:0 0 3px; color:var(--navy); font-weight:700;}
+  .toggle-text p{font-size:11.5px; margin:0; color:var(--text-muted); line-height:1.4;}
+  .switch{position:relative; width:44px; height:26px; flex:none; margin-top:2px;}
+  .switch input{display:none;}
+  .switch .track{position:absolute; inset:0; background:#D9DEE5; border-radius:14px; transition:.2s; cursor:pointer;}
+  .switch .track:before{content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .switch input:checked + .track{background:var(--sage);}
+  .switch input:checked + .track:before{transform:translateX(18px);}
+  .switch input:disabled + .track{background:#B9C4D0; cursor:not-allowed;}
+
+  .otp{display:flex; gap:9px; justify-content:center; margin:20px 0;}
+  .otp div{width:42px; height:52px; border:2px solid #E4E9EF; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:var(--navy); font-family:'Nunito';}
+  .otp div.filled{border-color:var(--sage); background:var(--sage-light);}
+
+  .lang-toggle{display:flex; gap:6px; background:#F0F3F6; padding:4px; border-radius:12px; margin-bottom:14px;}
+  .lang-toggle button{flex:1; border:none; background:transparent; padding:8px; border-radius:9px; font-weight:700; font-size:12.5px; color:var(--text-muted); cursor:pointer; font-family:'Inter';}
+  .lang-toggle button.active{background:#fff; color:var(--navy); box-shadow:0 1px 3px rgba(0,0,0,.1);}
+
+  .home-topbar{display:flex; align-items:center; justify-content:space-between; padding:16px 22px 8px;}
+  .streak{display:flex; align-items:center; gap:5px; color:var(--amber); font-weight:800; font-family:'Nunito'; font-size:14px;}
+  .avatar{width:34px; height:34px; border-radius:50%; background:var(--sage); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:13px; position:relative;}
+  .shield-badge{position:absolute; bottom:-3px; right:-3px; width:16px; height:16px; background:var(--navy); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; color:#fff; border:2px solid #fff;}
+  .path{padding:16px 40px; display:flex; flex-direction:column; align-items:center; gap:26px;}
+  .node{width:62px; height:62px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:22px; box-shadow:0 4px 0 rgba(0,0,0,.15);}
+  .node.done{background:var(--sage);}
+  .node.current{background:var(--amber); width:74px; height:74px; font-size:26px;}
+  .node.locked{background:#D9DEE5; color:#fff;}
+
+  .data-row{display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid #EEF1F4; font-size:12.5px;}
+  .data-row:last-child{border-bottom:none;}
+  .dot-nav{display:flex; justify-content:center; gap:10px; margin-top:16px;}
+  .dot-nav span{width:8px; height:8px; border-radius:50%; background:#374862; cursor:pointer;}
+  .dot-nav span.active{background:var(--amber); width:22px; border-radius:5px;}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">Teen Protected Mode — Happy Path Prototype</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span><i class="fa-solid fa-signal"></i> <i class="fa-solid fa-wifi"></i> <i class="fa-solid fa-battery-full"></i></span></div>
+
+    <div class="screens" id="screens">
+
+      <!-- 1. Splash -->
+      <div class="screen active" data-id="splash">
+        <div class="content center" style="justify-content:center; display:flex; flex-direction:column;">
+          <div class="app-logo" style="width:76px;height:76px;border-radius:22px;font-size:34px;margin:0 auto 22px;">D</div>
+          <h1 style="text-align:center;">Duolingo</h1>
+          <p style="text-align:center;">Free, effective language learning for everyone — reimagined here with India's DPDP Act in mind.</p>
+        </div>
+        <div class="footer">
+          <button class="btn" onclick="go('signup')">Get Started</button>
+        </div>
+      </div>
+
+      <!-- 2. Sign up -->
+      <div class="screen" data-id="signup">
+        <div class="content">
+          <h1>Create your account</h1>
+          <p>Just a few details to get you learning.</p>
+          <div class="field"><label>Name</label><input value="Ananya Sharma" /></div>
+          <div class="field"><label>Birth year</label>
+            <select id="birthYear" onchange="updateAgeBadge()">
+              <option>2011 (age 15)</option>
+              <option>2000 (age 26)</option>
+            </select>
+          </div>
+          <span class="badge"><i class="fa-solid fa-location-dot"></i> Country detected: India</span>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('teenIntro')">Continue</button></div>
+      </div>
+
+      <!-- 3. Teen protected intro -->
+      <div class="screen" data-id="teenIntro">
+        <div class="content center" style="display:flex; flex-direction:column;">
+          <div class="icon-circle" style="background:var(--navy); margin:8px auto 18px;"><i class="fa-solid fa-shield-halved"></i></div>
+          <h1 style="text-align:center;">You're joining as a<br>Protected Teen Account</h1>
+          <p style="text-align:center; margin-bottom:18px;">Because you're 13–17 and based in India, DPDP law requires a parent or guardian to verify and consent before you can start.</p>
+          <div style="text-align:left; background:var(--sage-light); border-radius:14px; padding:14px 16px; width:100%;">
+            <p style="margin:0 0 8px;"><i class="fa-solid fa-check" style="color:var(--sage);"></i>&nbsp; Personalised ads &amp; tracking: <b>off by default</b></p>
+            <p style="margin:0 0 8px;"><i class="fa-solid fa-check" style="color:var(--sage);"></i>&nbsp; Your parent controls the settings</p>
+            <p style="margin:0;"><i class="fa-solid fa-check" style="color:var(--sage);"></i>&nbsp; You can still learn, practise &amp; earn streaks</p>
+          </div>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('parentEmail')">Continue</button></div>
+      </div>
+
+      <!-- 4. Parent email -->
+      <div class="screen" data-id="parentEmail">
+        <div class="content">
+          <h1>Add a parent or guardian</h1>
+          <p>We'll send a short verification to confirm they're okay with you using Duolingo.</p>
+          <div class="field"><label>Parent / guardian email</label><input value="priya.sharma@gmail.com" /></div>
+          <div class="field"><label>Relationship</label>
+            <select><option>Parent</option><option>Legal guardian</option></select>
+          </div>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('emailSent')">Send Verification</button></div>
+      </div>
+
+      <!-- 5. Email sent -->
+      <div class="screen" data-id="emailSent">
+        <div class="content center" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="icon-circle" style="background:var(--amber); margin:0 auto 18px;"><i class="fa-solid fa-envelope-open-text"></i></div>
+          <h1 style="text-align:center;">Check priya.sharma@gmail.com</h1>
+          <p style="text-align:center;">We've sent a verification link. It expires in 48 hours. Ananya's account stays paused until a parent confirms.</p>
+          <span class="link" style="margin-top:6px;" onclick="go('parentView')">Simulate: parent opens the email →</span>
+        </div>
+        <div class="footer"><button class="btn ghost" onclick="go('parentEmail')">Resend / edit email</button></div>
+      </div>
+
+      <!-- 6. Parent verification (OTP) -->
+      <div class="screen" data-id="parentView">
+        <div class="content">
+          <span class="badge amber"><i class="fa-solid fa-user-shield"></i>&nbsp; Parent verification</span>
+          <h1 style="margin-top:12px;">Confirm it's you, Priya</h1>
+          <p>Ananya Sharma (age 15) wants to join Duolingo. Enter the 6-digit code we sent to your email to verify and continue as her consent authority.</p>
+          <div class="otp">
+            <div class="filled">4</div><div class="filled">8</div><div class="filled">2</div><div class="filled">9</div><div class="filled">1</div><div class="filled">7</div>
+          </div>
+          <p class="muted" style="text-align:center;">Code auto-filled for this demo</p>
+        </div>
+        <div class="footer"><button class="btn amber" onclick="go('consent')">Verify &amp; Continue</button></div>
+      </div>
+
+      <!-- 7. Itemised consent -->
+      <div class="screen" data-id="consent">
+        <div class="content">
+          <div class="lang-toggle">
+            <button class="active" id="langEn" onclick="setLang('en')">English</button>
+            <button id="langHi" onclick="setLang('hi')">हिंदी</button>
+          </div>
+          <h1 id="consentTitle">What Ananya can use</h1>
+          <p id="consentSub">Choose what's allowed. You can change these anytime from Privacy &amp; Data settings.</p>
+
+          <div class="toggle-row">
+            <div class="toggle-text"><h3 id="t1h">Core lessons &amp; progress</h3><p id="t1p">Needed for the app to work. Can't be turned off.</p></div>
+            <label class="switch"><input type="checkbox" checked disabled><span class="track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><h3 id="t2h">Personalised ads</h3><p id="t2p">Shows ads based on Ananya's activity. Off by default for teens.</p></div>
+            <label class="switch"><input type="checkbox" id="ads"><span class="track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><h3 id="t3h">AI conversation features</h3><p id="t3p">Voice/text practice with AI (Duolingo Max) — shares audio &amp; text with AI providers.</p></div>
+            <label class="switch"><input type="checkbox" id="ai"><span class="track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><h3 id="t4h">Usage analytics</h3><p id="t4p">Helps improve the app. Not linked to ads.</p></div>
+            <label class="switch"><input type="checkbox" id="analytics"><span class="track"></span></label>
+          </div>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('confirmed')">Confirm &amp; Activate</button></div>
+      </div>
+
+      <!-- 8. Confirmation -->
+      <div class="screen" data-id="confirmed">
+        <div class="content center" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="icon-circle" style="background:var(--sage); margin:0 auto 18px;"><i class="fa-solid fa-check"></i></div>
+          <h1 style="text-align:center;">Teen Protected Mode is active</h1>
+          <p style="text-align:center;">Ananya can now start learning. Priya can review or change these settings anytime from Privacy &amp; Data.</p>
+          <span class="badge" style="margin:0 auto;"><i class="fa-solid fa-shield-halved"></i> Verified by priya.sharma@gmail.com</span>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('home')">Continue to App</button></div>
+      </div>
+
+      <!-- 9. Home -->
+      <div class="screen" data-id="home">
+        <div class="home-topbar">
+          <div class="streak"><i class="fa-solid fa-fire"></i> 12</div>
+          <div class="avatar">AS<span class="shield-badge"><i class="fa-solid fa-shield-halved"></i></span></div>
+        </div>
+        <div class="content">
+          <span class="badge" style="margin-bottom:14px;"><i class="fa-solid fa-shield-halved"></i> Protected Account</span>
+          <div class="path">
+            <div class="node done"><i class="fa-solid fa-star"></i></div>
+            <div class="node done"><i class="fa-solid fa-star"></i></div>
+            <div class="node current"><i class="fa-solid fa-book"></i></div>
+            <div class="node locked"><i class="fa-solid fa-lock"></i></div>
+            <div class="node locked"><i class="fa-solid fa-lock"></i></div>
+          </div>
+        </div>
+        <div class="footer">
+          <button class="btn ghost" onclick="go('settings')"><i class="fa-solid fa-gear"></i>&nbsp; Privacy &amp; Data Settings</button>
+        </div>
+      </div>
+
+      <!-- 10. Settings / Parent Dashboard -->
+      <div class="screen" data-id="settings">
+        <div class="content">
+          <h1>Privacy &amp; Data</h1>
+          <p class="muted" style="margin-bottom:16px;">Parent dashboard for Ananya's account</p>
+
+          <h2>Data we collect</h2>
+          <div style="background:var(--sage-light); border-radius:12px; padding:4px 14px; margin-bottom:18px;">
+            <div class="data-row"><span>Lesson progress &amp; scores</span><span class="muted">Essential</span></div>
+            <div class="data-row"><span>Device &amp; app usage</span><span class="muted">Analytics</span></div>
+            <div class="data-row"><span>Voice recordings (if AI on)</span><span class="muted">AI features</span></div>
+            <div class="data-row"><span>Ad interaction history</span><span class="muted">Ads — off</span></div>
+          </div>
+
+          <h2>Consent controls</h2>
+          <div class="toggle-row">
+            <div class="toggle-text"><h3>Personalised ads</h3><p>Currently off</p></div>
+            <label class="switch"><input type="checkbox"><span class="track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><h3>AI conversation features</h3><p>Currently off</p></div>
+            <label class="switch"><input type="checkbox"><span class="track"></span></label>
+          </div>
+          <div class="toggle-row" style="border-bottom:none;">
+            <div class="toggle-text"><h3>Usage analytics</h3><p>Currently off</p></div>
+            <label class="switch"><input type="checkbox"><span class="track"></span></label>
+          </div>
+
+          <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px;">
+            <button class="btn ghost small" onclick="go('exportModal')"><i class="fa-solid fa-download"></i>&nbsp; Request a copy of Ananya's data</button>
+            <button class="btn ghost small" style="border-color:#F3D8CE; color:var(--terracotta);" onclick="go('deleteModal')"><i class="fa-regular fa-trash-can"></i>&nbsp; Delete Ananya's data</button>
+          </div>
+          <p class="muted" style="margin-top:14px;">Requests are resolved within 30 days (well inside DPDP's 90-day limit). Consent verified on 4 Jul 2026.</p>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('home')">Done</button></div>
+      </div>
+
+      <!-- 11. Export modal -->
+      <div class="screen" data-id="exportModal">
+        <div class="content center" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="icon-circle" style="background:var(--navy); margin:0 auto 18px;"><i class="fa-solid fa-download"></i></div>
+          <h1 style="text-align:center;">Data export requested</h1>
+          <p style="text-align:center;">We'll email a full copy of Ananya's data to priya.sharma@gmail.com within 30 days, as required under DPDP's data-access right.</p>
+        </div>
+        <div class="footer"><button class="btn" onclick="go('settings')">Back to Privacy &amp; Data</button></div>
+      </div>
+
+      <!-- 12. Delete modal -->
+      <div class="screen" data-id="deleteModal">
+        <div class="content center" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="icon-circle" style="background:var(--terracotta); margin:0 auto 18px;"><i class="fa-solid fa-trash-can"></i></div>
+          <h1 style="text-align:center;">Delete Ananya's data?</h1>
+          <p style="text-align:center;">This permanently erases her account, progress, and all associated data. This can't be undone.</p>
+        </div>
+        <div class="footer" style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn" style="background:var(--terracotta); box-shadow:0 4px 0 #a94a37;" onclick="go('deleteConfirmed')">Yes, delete everything</button>
+          <button class="btn ghost" onclick="go('settings')">Cancel</button>
+        </div>
+      </div>
+
+      <!-- 13. Delete confirmed -->
+      <div class="screen" data-id="deleteConfirmed">
+        <div class="content center" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="icon-circle" style="background:var(--sage); margin:0 auto 18px;"><i class="fa-solid fa-check"></i></div>
+          <h1 style="text-align:center;">Deletion in progress</h1>
+          <p style="text-align:center;">Ananya's data will be fully erased within 30 days. A confirmation email is on its way to priya.sharma@gmail.com.</p>
+        </div>
+        <div class="footer"><button class="btn ghost" onclick="go('splash')">Restart Prototype</button></div>
+      </div>
+
+    </div>
+  </div>
+  <div class="dot-nav" id="dots"></div>
+</div>
+
+<script>
+  const flow = ["splash","signup","teenIntro","parentEmail","emailSent","parentView","consent","confirmed","home","settings"];
+  function renderDots(activeId){
+    const dots = document.getElementById('dots');
+    dots.innerHTML = "";
+    flow.forEach(id=>{
+      const d = document.createElement('span');
+      if(id===activeId) d.classList.add('active');
+      d.onclick = ()=>go(id);
+      dots.appendChild(d);
+    });
+  }
+  function updateAgeBadge(){ /* birth year selection is fixed for this demo */ }
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const el = document.querySelector('.screen[data-id="'+id+'"]');
+    if(el) el.classList.add('active');
+    document.getElementById('screens').scrollTop = 0;
+    if(flow.includes(id)) renderDots(id);
+  }
+  renderDots('splash');
+
+  const strings = {
+    en: {title:"What Ananya can use", sub:"Choose what's allowed. You can change these anytime from Privacy & Data settings.",
+      t1h:"Core lessons & progress", t1p:"Needed for the app to work. Can't be turned off.",
+      t2h:"Personalised ads", t2p:"Shows ads based on Ananya's activity. Off by default for teens.",
+      t3h:"AI conversation features", t3p:"Voice/text practice with AI (Duolingo Max) — shares audio & text with AI providers.",
+      t4h:"Usage analytics", t4p:"Helps improve the app. Not linked to ads."},
+    hi: {title:"अनन्या क्या उपयोग कर सकती है", sub:"तय करें कि क्या अनुमति है। आप इसे कभी भी Privacy & Data सेटिंग्स से बदल सकते हैं।",
+      t1h:"मुख्य पाठ और प्रगति", t1p:"ऐप चलाने के लिए ज़रूरी। इसे बंद नहीं किया जा सकता।",
+      t2h:"व्यक्तिगत विज्ञापन", t2p:"अनन्या की गतिविधि के आधार पर विज्ञापन दिखाता है। किशोरों के लिए डिफ़ॉल्ट रूप से बंद।",
+      t3h:"AI बातचीत सुविधाएं", t3p:"AI के साथ आवाज़/टेक्स्ट अभ्यास — ऑडियो और टेक्स्ट AI प्रदाताओं के साथ साझा होता है।",
+      t4h:"उपयोग विश्लेषण", t4p:"ऐप सुधारने में मदद करता है। विज्ञापनों से जुड़ा नहीं है।"}
+  };
+  function setLang(l){
+    document.getElementById('langEn').classList.toggle('active', l==='en');
+    document.getElementById('langHi').classList.toggle('active', l==='hi');
+    const s = strings[l];
+    consentTitle.textContent = s.title; consentSub.textContent = s.sub;
+    t1h.textContent = s.t1h; t1p.textContent = s.t1p;
+    t2h.textContent = s.t2h; t2p.textContent = s.t2p;
+    t3h.textContent = s.t3h; t3p.textContent = s.t3p;
+    t4h.textContent = s.t4h; t4p.textContent = s.t4p;
+  }
+</script>
+</body>
+</html>
